@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>汽车跑酷 - Car Race</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            touch-action: none;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .game-container {
+            position: relative;
+            box-shadow: 0 0 50px rgba(0, 150, 255, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+            touch-action: none;
+        }
+        
+        canvas {
+            display: block;
+            background: #2d3436;
+            touch-action: none;
+        }
+        
+        .ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .score-board {
+            position: absolute;
+            top: 5px;
+            left: 20px;
+            color: #fff;
+            font-size: 20px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .speed-meter {
+            position: absolute;
+            top: 5px;
+            right: 20px;
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #fff;
+            display: none;
+        }
+        
+        .game-over h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.8);
+            color: #ff6b6b;
+        }
+        
+        .game-over p {
+            font-size: 24px;
+            margin-bottom: 30px;
+        }
+        
+        .restart-btn {
+            padding: 15px 40px;
+            font-size: 20px;
+            background: #00b894;
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: all 0.3s ease;
+        }
+        
+        .restart-btn:hover {
+            background: #00a383;
+            transform: scale(1.05);
+        }
+        
+        .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+        
+        .start-screen h1 {
+            font-size: 56px;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.8);
+            background: linear-gradient(45deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .start-screen p {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #dfe6e9;
+        }
+        
+        .controls {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+        
+        .controls p {
+            margin: 5px 0;
+            font-size: 16px;
+        }
+        
+        .start-btn {
+            padding: 15px 50px;
+            font-size: 24px;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .start-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.5);
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <canvas id="gameCanvas" width="400" height="700"></canvas>
+        
+        <div class="ui-overlay">
+            <div class="score-board">
+                <div>分数: <span id="score">0</span></div>
+                <div style="font-size: 16px; margin-top: 5px;">最高: <span id="highScore">0</span></div>
+                <div style="font-size: 22px; margin-top: 10px;" id="lives">❤️❤️❤️</div>
+            </div>
+            <div class="speed-meter">
+                <div>速度: <span id="speed">×1.0  30km/h</span></div>
+            </div>
+            
+            <div class="start-screen" id="startScreen">
+                <h1>汽车跑酷</h1>
+                <img src="ferrari_original.png" alt="法拉利" style="width: 150px; height: auto; margin: 10px 0; filter: drop-shadow(0 0 10px rgba(255,107,107,0.5));">
+                <p>避开障碍物，收集道具，挑战最高分！</p>
+                <div class="controls">
+                    <p>⬆️ 前进 | ⬇️ 后退</p>
+                    <p>⬅️ 左移 | ➡️ 右移</p>
+                </div>
+                <div class="controls" style="margin-top: 10px;">
+                    <p style="font-size: 14px; color: #ffd700;">道具说明:</p>
+                    <p style="font-size: 13px;">🛡️ 护盾-无敌5秒 | ❤️ 生命+1 | 🔫 机枪×20发</p>
+                </div>
+                <button class="start-btn" onclick="startGame()">开始游戏</button>
+            </div>
+            
+            <div class="game-over" id="gameOver">
+                <h1>游戏结束</h1>
+                <p>最终得分: <span id="finalScore">0</span></p>
+                <button class="restart-btn" onclick="restartGame()">重新开始</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="game.js"></script>
+</body>
+</html>
